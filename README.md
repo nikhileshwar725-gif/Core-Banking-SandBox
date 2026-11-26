@@ -42,7 +42,7 @@ cd C:\Users\KUNAL TAYDE\Projects\corebanking-sandbox
 python -m http.server 5500
 ```
 
-Then open: http://localhost:5500
+Then open: https://from-scratch-core-banking-sandbox.onrender.com
 
 ## Run the Python CLI
 
