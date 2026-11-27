@@ -33,16 +33,7 @@ Web UI screens (PRD): Dashboard, Create Account, Transfer Funds, Account Stateme
 
 ## Run the web app
 
-**Option A:** Open `index.html` with VS Code **Live Server** (or any static file server).
-
-**Option B:**
-
-```powershell
-cd C:\Users\KUNAL TAYDE\Projects\corebanking-sandbox
-python -m http.server 5500
-```
-
-Then open: https://from-scratch-core-banking-sandbox.onrender.com
+open: https://from-scratch-core-banking-sandbox.onrender.com
 
 ## Run the Python CLI
 
