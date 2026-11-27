@@ -82,7 +82,7 @@ Same idea as browser `localStorage` keys:
 
 If `bank_data.json` is missing or empty, `bank.py` seeds the PRD sample (5 accounts, 8 transfers, 21 transactions).
 
-## OOP (syllabus)
+## OOPS Concepts
 
 - `Account`, `Transaction`, `Transfer` dataclasses
 - `Bank` class encapsulates load/save, transfers, and overdraft policy
