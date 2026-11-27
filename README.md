@@ -1,7 +1,7 @@
 # CoreBanking Sandbox (PST_PD_153)
 
 **Team:** Kunal Tayde, Gajangi Nikhileshwar  
-**Stack:** HTML, CSS, JavaScript, Bootstrap 5, Python 3 (Sem 1 Frontend + Intro to Programming)  
+**Stack:** HTML, CSS, JavaScript, Bootstrap 5, Python 3   
 **Live Demo:** [https://from-scratch-core-banking-sandbox.onrender.com](https://from-scratch-core-banking-sandbox.onrender.com)
 
 ## Demo disclaimer
