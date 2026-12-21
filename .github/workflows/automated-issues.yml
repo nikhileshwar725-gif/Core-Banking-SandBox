@@ -1,0 +1,62 @@
+name: Automated checks and issues
+
+on:
+  schedule:
+    - cron: "51 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: automated-checks
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test banking invariants and web script syntax
+        id: tests
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v
+          for script in js/*.js; do node --check "$script"; done
+      - name: Check live site
+        id: site
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl --retry 5 --retry-all-errors --retry-delay 15 --connect-timeout 15 --max-time 45 -L --fail --silent --show-error https://from-scratch-core-banking-sandbox.onrender.com/ -o page.html
+          grep -q '<title>CoreBanking Sandbox</title>' page.html
+      - name: Open one issue on failure and close it on recovery
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEST_RESULT: ${{ steps.tests.outcome }}
+          SITE_RESULT: ${{ steps.site.outcome }}
+        run: |
+          set -euo pipefail
+          report() {
+            local title="$1" result="$2" incident
+            incident=$(gh issue list --author 'app/github-actions' --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+            if [[ "$result" != success && -z "$incident" ]]; then
+              gh issue create --title "$title" --body "The scheduled check failed. [Run details]($RUN_URL)."
+            elif [[ "$result" == success && -n "$incident" ]]; then
+              gh issue close "$incident" --comment "The check recovered. [Passing run]($RUN_URL)."
+            fi
+          }
+          report "Automated banking invariant tests failed" "$TEST_RESULT"
+          report "Automated live site check failed" "$SITE_RESULT"
+          [[ "$TEST_RESULT" == success && "$SITE_RESULT" == success ]]
